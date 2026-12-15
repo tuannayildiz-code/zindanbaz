@@ -24,7 +24,7 @@ class Kahraman(Varlik):
         return self._deneyim
 
     def saldir(self, hedef):
-        return hedef.hasar_al(self._saldiri_gucu)
+        return self._normal_vurus(hedef)
 
     def ozel_yetenek(self, hedef):
         """Yetenek savaş başına bir kez kullanılabilir.

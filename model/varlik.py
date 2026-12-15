@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
 
+from oyun.zar import Zar
+
 
 class Varlik(ABC):
     """Oyundaki tüm karakterlerin (kahraman ve düşmanlar) ortak atası."""
@@ -42,6 +44,15 @@ class Varlik(ABC):
 
     def hayatta_mi(self):
         return self._can > 0
+
+    def _normal_vurus(self, hedef):
+        """Normal saldırı: %10 ıskalama, hasar = güç + 0..4 arası zar.
+        Iskalarsa 0 döner."""
+        zar = Zar()
+        if zar.sans(10):
+            return 0
+        hasar = self._saldiri_gucu + zar.sayi(0, 4)
+        return hedef.hasar_al(hasar)
 
     @abstractmethod
     def saldir(self, hedef):
