@@ -1,8 +1,11 @@
+from hatalar import GecersizSecimError
 from model.kahraman import Savasci, Buyucu
+from model.esya import CanIksiri
 
 
 class KahramanFactory:
-    """Menüdeki seçime göre doğru kahraman sınıfını üretir."""
+    """Menüdeki seçime göre doğru kahraman sınıfını üretir
+    ve başlangıç donanımını verir."""
 
     _SINIFLAR = {
         "1": Savasci,
@@ -18,5 +21,7 @@ class KahramanFactory:
     def olustur(cls, secim, ad):
         sinif = cls._SINIFLAR.get(secim)
         if sinif is None:
-            raise ValueError("Geçersiz sınıf seçimi")
-        return sinif(ad)
+            raise GecersizSecimError()
+        kahraman = sinif(ad)
+        kahraman.envanter.ekle(CanIksiri())   # Herkes 1 Can İksiri ile başlar
+        return kahraman

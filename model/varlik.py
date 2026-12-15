@@ -51,7 +51,7 @@ class Varlik(ABC):
         zar = Zar()
         if zar.sans(10):
             return 0
-        hasar = self._saldiri_gucu + zar.sayi(0, 4)
+        hasar = self.saldiri_gucu + zar.sayi(0, 4)
         return hedef.hasar_al(hasar)
 
     @abstractmethod
