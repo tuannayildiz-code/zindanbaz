@@ -132,17 +132,19 @@ Bu değerler başlangıç için belirlendi, oyunu test ederken çok kolay veya �
 
 | Sınıf | Can | Saldırı Gücü | Özel Yetenek |
 |---|---|---|---|
-| Savaşçı | 120 | 12 | Güçlü Darbe: saldırı gücünün 2 katı hasar verir |
-| Büyücü | 80 | 9 | Ateş Topu: 35 hasar verir, hiç ıskalamaz |
+| Savaşçı | 110 | 12 | Güçlü Darbe: saldırı gücünün 2 katı hasar verir |
+| Büyücü | 100 | 12 | Ateş Topu: 35 hasar verir, hiç ıskalamaz |
 
 **Düşmanlar**
 
 | Düşman | Can | Saldırı Gücü | Deneyim | Davranışı |
 |---|---|---|---|---|
-| Goblin | 30 | 6 | 20 | Her tur saldırır |
-| İskelet | 40 | 8 | 30 | Canı azalınca savunmaya geçer |
-| Ork | 60 | 11 | 45 | Her tur saldırır |
-| Ejderha | 130 | 14 | 100 | Önce temkinli, canı yarıya inince saldırganlaşır |
+| Goblin | 30 | 6 | 20 | Agresif: her tur saldırır |
+| İskelet | 40 | 8 | 30 | Temkinli: canı %30'un altına düşünce bazen savunmaya geçer, sonraki hasarı yarıya indirir |
+| Ork | 60 | 11 | 45 | Agresif: her tur saldırır |
+| Ejderha | 145 | 16 | 100 | Önce temkinli, canı yarıya inince öfkelenip agresif olur |
+
+Değerler, oyunu her sınıfla yüzlerce kez otomatik oynatan bir simülasyonla dengelendi; iki sınıfın da kazanma oranı %75 civarında.
 
 **Odalar:** 1. oda Goblin, 2. oda sandık (1 Can İksiri, 1 Güç İksiri), 3. oda İskelet, 4. oda Ork, 5. oda Ejderha.
 

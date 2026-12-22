@@ -1,4 +1,3 @@
-
 from abc import abstractmethod
 
 from hatalar import YetenekKullanildiError, KacamazsinError
@@ -98,7 +97,7 @@ class Savasci(Kahraman):
     YETENEK_ADI = "Güçlü Darbe"
 
     def __init__(self, ad):
-        super().__init__(ad, maks_can=120, saldiri_gucu=12)
+        super().__init__(ad, maks_can=110, saldiri_gucu=12)
 
     def _yetenegi_uygula(self, hedef):
         return hedef.hasar_al(self.saldiri_gucu * 2)
@@ -109,7 +108,7 @@ class Buyucu(Kahraman):
     YETENEK_ADI = "Ateş Topu"
 
     def __init__(self, ad):
-        super().__init__(ad, maks_can=80, saldiri_gucu=9)
+        super().__init__(ad, maks_can=100, saldiri_gucu=12)
 
     def _yetenegi_uygula(self, hedef):
         return hedef.hasar_al(35)

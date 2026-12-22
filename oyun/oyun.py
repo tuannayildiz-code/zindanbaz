@@ -74,7 +74,7 @@ class Oyun:
     def _savas(self, dusman):
         """Sonuç olarak 'kazandi', 'kaybetti' veya 'kacti' döner."""
         kahraman = self._kahraman
-        print(f"Bir {dusman.ad} belirdi! (Can: {dusman.can})")
+        print(f"Bir {dusman.ad} belirdi! (Can: {dusman.can}, Davranış: {dusman.davranis.AD})")
         kahraman.yeni_savasa_hazirlan()
 
         while kahraman.hayatta_mi() and dusman.hayatta_mi():
@@ -111,8 +111,13 @@ class Oyun:
 
             # --- Düşmanın hamlesi ---
             if dusman.hayatta_mi():
+                onceki_davranis = dusman.davranis.AD
                 hasar = dusman.saldir(kahraman)
-                if hasar == 0:
+                if dusman.davranis.AD != onceki_davranis:
+                    print(f"{dusman.ad} öfkelendi! Artık {dusman.davranis.AD} davranıyor!")
+                if hasar is None:
+                    print(f"{dusman.ad} savunmaya geçti! Bir sonraki vuruşun yarı hasar verecek.")
+                elif hasar == 0:
                     print(f"{dusman.ad} ıskaladı!")
                 else:
                     print(f"{dusman.ad} {dusman.SALDIRI_MESAJI} {hasar} hasar aldın.")
