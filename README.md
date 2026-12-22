@@ -106,4 +106,4 @@ Diyagramlar Mermaid (`.mmd`) ve Graphviz (`.dot`) ile kod olarak yazıldı; kayn
 
 ## Yapay zekâ kullanımı
 
-Bu projede, ders sorumlusunun izniyle, fikir geliştirme, kavramların açıklanması ve kodun adım adım birlikte yazılması aşamalarında yapay zekâ desteği (Claude) kullanıldı.
+Bu projede, ders kurallarına uygun olarak yalnızca kavramları öğrenme, fikir üretme ve ana hatları oluşturma aşamalarında yapay zekâdan yararlanıldı.
