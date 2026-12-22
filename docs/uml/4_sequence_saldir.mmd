@@ -1,0 +1,51 @@
+---
+title: Zindanbaz – Sequence Diyagramı – Oyuncu "Saldır" düğmesine basar
+---
+sequenceDiagram
+    autonumber
+    actor Oyuncu
+    participant P as :ZindanbazPenceresi
+    participant O as :Oyun
+    participant S as :SavasDurumu
+    participant K as :Kahraman
+    participant Z as :Zar
+    participant D as :Dusman
+    participant DV as :TemkinliDavranis
+    participant Y as :OlayYayinci
+    participant I as :Istatistik
+
+    Oyuncu->>P: "Saldır" düğmesine tıklar
+    P->>O: saldir()
+    O->>S: saldir()
+    Note over O,S: State: işlemi o anki durum nesnesi karşılar
+    S->>O: _kahraman_saldirir()
+    O->>K: saldir(dusman)
+    K->>Z: sans(10) / sayi(0, 4)
+    Z-->>K: ıskalamadı, +3
+    K->>D: hasar_al(15)
+    D-->>K: 15
+    K-->>O: 15
+    O->>Y: yayinla(KAHRAMAN_SALDIRDI, hasar=15)
+    Note over Y,I: Observer: tüm abonelere haber verilir
+    Y->>I: olay_al(...)  verilen hasar += 15
+    Y->>P: olay_al(...)  günlüğe yazar
+    O->>O: _tur_sonu()
+    alt Düşman hâlâ hayatta
+        O->>D: saldir(kahraman)
+        D->>DV: hamle_yap(dusman, kahraman)
+        Note over D,DV: Strategy: ne yapılacağına davranış karar verir
+        DV->>D: vur(kahraman)
+        D->>K: hasar_al(9)
+        DV-->>D: 9
+        D-->>O: 9
+        O->>Y: yayinla(DUSMAN_SALDIRDI, hasar=9)
+        Y->>I: olay_al(...)  alınan hasar += 9
+        Y->>P: olay_al(...)  günlüğe yazar
+    else Düşman öldü
+        O->>K: deneyim_kazan(odul)
+        O->>Y: yayinla(DUSMAN_YENILDI)
+        O->>O: _durum_degistir(KesifDurumu)
+    end
+    P->>O: izinli_islemler()
+    O-->>P: {saldir, ozel_yetenek, iksir_ic, kac}
+    P->>P: _ekrani_guncelle() (can barları, düğmeler)

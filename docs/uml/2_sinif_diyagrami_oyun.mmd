@@ -1,0 +1,124 @@
+---
+title: Zindanbaz – Sınıf Diyagramı (2/2) Oyun Motoru, State, Observer ve Arayüzler
+---
+classDiagram
+    direction TB
+
+    class Oyun {
+        -_kahraman: Kahraman
+        -_dusman: Dusman
+        -_zindan: Zindan
+        -_durum: OyunDurumu
+        -_yayinci: OlayYayinci
+        -_istatistik: Istatistik
+        +ad_gecerli_mi(ad)$ bool
+        +abone_ol(dinleyici)
+        +baslat()
+        +ilerle()
+        +saldir()
+        +ozel_yetenek()
+        +iksir_ic(esya_adi)
+        +kac()
+        +izinli_islemler() set
+        +bitti_mi() bool
+        #_durum_degistir(yeni)
+        #_tur_sonu()
+    }
+
+    class Zindan {
+        -_odalar: list~Oda~
+        +#95;#95;iter#95;#95;()
+        +#95;#95;len#95;#95;() int
+    }
+    class Oda {
+        -_numara: int
+        -_dusman: Dusman
+        -_esyalar: list
+        +dusman_var_mi() bool
+        +sandik_var_mi() bool
+        +sandigi_ac() list
+    }
+
+    class OyunDurumu {
+        <<abstract>>
+        +AD: str$
+        -_oyun: Oyun
+        +izinli_islemler()* set
+        +ilerle()
+        +saldir()
+        +ozel_yetenek()
+        +iksir_ic(esya_adi)
+        +kac()
+    }
+    class KesifDurumu {
+        +ilerle()
+    }
+    class SavasDurumu {
+        +saldir()
+        +ozel_yetenek()
+        +iksir_ic(esya_adi)
+        +kac()
+    }
+    class OyunBittiDurumu
+
+    class OlayYayinci {
+        -_dinleyiciler: list
+        +abone_ol(dinleyici)
+        +abonelikten_cik(dinleyici)
+        +yayinla(olay, veri)
+    }
+    class OyunDinleyici {
+        <<interface>>
+        +olay_al(olay, veri)*
+    }
+    class Istatistik {
+        -_verilen_hasar: int
+        -_alinan_hasar: int
+        -_icilen_iksir: int
+        -_yenilen_dusman: int
+        +olay_al(olay, veri)
+        +satirlar() list
+    }
+    class KonsolArayuz {
+        +calistir()
+        +olay_al(olay, veri)
+    }
+    class ZindanbazPenceresi {
+        -_kok: Tk
+        +calistir()
+        +olay_al(olay, veri)
+        -_islem(fonksiyon)
+        -_ekrani_guncelle()
+    }
+
+    class ZindanbazHatasi {
+        <<exception>>
+    }
+    class GecersizSecimError
+    class GecersizIslemError
+    class EnvanterBosError
+    class YetenekKullanildiError
+    class KacamazsinError
+
+    Oyun "1" *-- "1" Zindan
+    Zindan "1" *-- "5" Oda
+    Oyun "1" o-- "1" OyunDurumu : State
+    OyunDurumu <|-- KesifDurumu
+    OyunDurumu <|-- SavasDurumu
+    OyunDurumu <|-- OyunBittiDurumu
+    OyunDurumu --> Oyun : işi devreder
+
+    Oyun "1" *-- "1" OlayYayinci
+    OlayYayinci "1" o-- "0..*" OyunDinleyici : Observer
+    OyunDinleyici <|.. Istatistik
+    OyunDinleyici <|.. KonsolArayuz
+    OyunDinleyici <|.. ZindanbazPenceresi
+    KonsolArayuz --> Oyun : komut verir
+    ZindanbazPenceresi --> Oyun : komut verir
+
+    ZindanbazHatasi <|-- GecersizSecimError
+    ZindanbazHatasi <|-- GecersizIslemError
+    ZindanbazHatasi <|-- EnvanterBosError
+    ZindanbazHatasi <|-- YetenekKullanildiError
+    ZindanbazHatasi <|-- KacamazsinError
+    OyunDurumu ..> GecersizIslemError : fırlatır

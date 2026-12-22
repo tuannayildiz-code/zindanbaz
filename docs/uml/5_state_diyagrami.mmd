@@ -1,0 +1,24 @@
+---
+title: Zindanbaz – State Diyagramları
+---
+stateDiagram-v2
+    state "Oyunun Durumları (Oyun sınıfı)" as OyunD {
+        [*] --> Kesif : oyun başladı
+        Kesif : Keşif
+        Kesif : izinli işlem = ilerle
+        Kesif : (sandıklı odada eşyalar alınır, durum değişmez)
+        Savas : Savaş
+        Savas : izinli işlemler = saldır, yetenek, iksir, kaç
+        Savas : (iki taraf da ayaktaysa savaş sürer)
+        Bitti : Oyun Sonu
+        Bitti : izinli işlem yok
+        Kesif --> Savas : düşmanlı odaya girildi
+        Savas --> Kesif : düşman yenildi veya kaçıldı
+        Savas --> Bitti : kahramanın canı 0 veya Ejderha yenildi
+        Bitti --> [*]
+    }
+    state "Ejderhanın Davranışı (Strategy değişimi)" as EjdD {
+        [*] --> Temkinli
+        Temkinli --> Agresif : canı %50 veya altı (öfkelendi)
+        Agresif --> [*] : yenildi
+    }

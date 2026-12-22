@@ -27,3 +27,14 @@ class YetenekKullanildiError(ZindanbazHatasi):
 class KacamazsinError(ZindanbazHatasi):
     def __init__(self, dusman_adi):
         super().__init__(f"{dusman_adi}'dan kaçamazsın! Savaşmak zorundasın.")
+
+
+class GecersizIslemError(ZindanbazHatasi):
+    """Oyunun o anki durumunda yapılamayacak bir işlem istendiğinde (State kalıbı)."""
+    def __init__(self, durum_adi, islem):
+        super().__init__(f"{durum_adi} sırasında {islem} yapamazsın.")
+
+
+class GecersizAdError(ZindanbazHatasi):
+    def __init__(self):
+        super().__init__("Kahraman adı 2 ile 15 karakter arasında olmalı.")

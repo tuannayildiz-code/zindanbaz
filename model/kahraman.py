@@ -11,6 +11,7 @@ class Kahraman(Varlik):
 
     SINIF_ADI = "Kahraman"
     YETENEK_ADI = "Özel Yetenek"
+    ACIKLAMA = ""
 
     def __init__(self, ad, maks_can, saldiri_gucu):
         super().__init__(ad, maks_can, saldiri_gucu)
@@ -95,6 +96,7 @@ class Kahraman(Varlik):
 class Savasci(Kahraman):
     SINIF_ADI = "Savaşçı"
     YETENEK_ADI = "Güçlü Darbe"
+    ACIKLAMA = "Yüksek can, sağlam vuruş. Güçlü Darbe: 2 kat hasar."
 
     def __init__(self, ad):
         super().__init__(ad, maks_can=110, saldiri_gucu=12)
@@ -106,6 +108,7 @@ class Savasci(Kahraman):
 class Buyucu(Kahraman):
     SINIF_ADI = "Büyücü"
     YETENEK_ADI = "Ateş Topu"
+    ACIKLAMA = "Daha az can, güçlü büyü. Ateş Topu: 35 hasar, ıskalamaz."
 
     def __init__(self, ad):
         super().__init__(ad, maks_can=100, saldiri_gucu=12)

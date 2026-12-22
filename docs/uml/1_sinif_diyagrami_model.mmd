@@ -1,0 +1,141 @@
+---
+title: Zindanbaz – Sınıf Diyagramı (1/2) Karakterler, Eşyalar, Davranışlar ve Fabrikalar
+---
+classDiagram
+    direction TB
+
+    class Varlik {
+        <<abstract>>
+        -_ad: str
+        -_can: int
+        -_maks_can: int
+        -_saldiri_gucu: int
+        +ad: str
+        +can: int
+        +maks_can: int
+        +saldiri_gucu: int
+        +hasar_al(miktar) int
+        +iyiles(miktar)
+        +hayatta_mi() bool
+        #_normal_vurus(hedef) int
+        +saldir(hedef)* int
+        +#95;#95;str#95;#95;() str
+    }
+
+    class Kahraman {
+        <<abstract>>
+        +SINIF_ADI: str$
+        +YETENEK_ADI: str$
+        -_seviye: int
+        -_deneyim: int
+        -_guc_bonusu: int
+        -_yetenek_kullanildi: bool
+        -_envanter: Envanter
+        +saldir(hedef) int
+        +ozel_yetenek(hedef) int
+        #_yetenegi_uygula(hedef)* int
+        +kac_dene(dusman) bool
+        +guc_bonusu_ekle(miktar)
+        +deneyim_kazan(miktar) bool
+        +yeni_savasa_hazirlan()
+        +savasi_bitir()
+    }
+    class Savasci {
+        #_yetenegi_uygula(hedef) int
+    }
+    class Buyucu {
+        #_yetenegi_uygula(hedef) int
+    }
+
+    class Dusman {
+        <<abstract>>
+        +SALDIRI_MESAJI: str$
+        +BOSS_MU: bool$
+        -_deneyim_odulu: int
+        -_davranis: DusmanDavranisi
+        -_savunmada: bool
+        +saldir(hedef) int
+        +vur(hedef) int
+        +savunmaya_gec()
+        +davranis_degistir(yeni)
+        +hasar_al(miktar) int
+    }
+    class Goblin
+    class Iskelet
+    class Ork
+    class Ejderha {
+        +saldir(hedef) int
+    }
+
+    class DusmanDavranisi {
+        <<interface>>
+        +AD: str$
+        +hamle_yap(dusman, hedef)* int
+    }
+    class AgresifDavranis {
+        +hamle_yap(dusman, hedef) int
+    }
+    class TemkinliDavranis {
+        +hamle_yap(dusman, hedef) int
+    }
+
+    class Envanter {
+        -_esyalar: list
+        +ekle(esya)
+        +kullan(esya_adi, kahraman) str
+        +bos_mu() bool
+        +ozet() dict
+    }
+    class Kullanilabilir {
+        <<interface>>
+        +AD: str$
+        +kullan(kahraman)* str
+    }
+    class CanIksiri {
+        +kullan(kahraman) str
+    }
+    class GucIksiri {
+        +kullan(kahraman) str
+    }
+
+    class Zar {
+        <<singleton>>
+        -_ornek: Zar$
+        +sayi(en_az, en_cok) int
+        +sans(yuzde) bool
+        +tohum_ayarla(tohum)
+    }
+
+    class DusmanFactory {
+        <<factory>>
+        -_DUSMANLAR: dict$
+        +olustur(tur)$ Dusman
+    }
+    class KahramanFactory {
+        <<factory>>
+        -_SINIFLAR: dict$
+        +secenekler()$ list
+        +olustur(secim, ad)$ Kahraman
+    }
+
+    Varlik <|-- Kahraman
+    Varlik <|-- Dusman
+    Kahraman <|-- Savasci
+    Kahraman <|-- Buyucu
+    Dusman <|-- Goblin
+    Dusman <|-- Iskelet
+    Dusman <|-- Ork
+    Dusman <|-- Ejderha
+
+    Kahraman "1" *-- "1" Envanter : çanta
+    Envanter "1" o-- "0..*" Kullanilabilir : eşyalar
+    Kullanilabilir <|.. CanIksiri
+    Kullanilabilir <|.. GucIksiri
+
+    Dusman "1" o-- "1" DusmanDavranisi : Strategy
+    DusmanDavranisi <|.. AgresifDavranis
+    DusmanDavranisi <|.. TemkinliDavranis
+
+    Varlik ..> Zar : rastgele hasar
+    DusmanFactory ..> Dusman : üretir
+    KahramanFactory ..> Kahraman : üretir

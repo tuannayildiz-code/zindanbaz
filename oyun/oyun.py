@@ -1,168 +1,180 @@
-from hatalar import ZindanbazHatasi, GecersizSecimError, EnvanterBosError
+from hatalar import GecersizAdError, EnvanterBosError
 from fabrika.kahraman_factory import KahramanFactory
 from oyun.zindan import Zindan
+from oyun.olaylar import Olay, OlayYayinci
+from oyun.istatistik import Istatistik
+from oyun.durumlar import KesifDurumu, SavasDurumu, OyunBittiDurumu
 
 
 class Oyun:
-    """Bir oyun oturumunu baştan sona yönetir."""
+    """Oyunun beyni (Model). Ekrana hiçbir şey YAZMAZ, kullanıcıdan hiçbir şey OKUMAZ.
+    Olanları OlayYayinci ile duyurur (Observer); ne yapılabileceğine
+    o anki durum nesnesi karar verir (State).
+    Bu sayede aynı oyun hem konsolda hem pencerede çalışabiliyor."""
 
-    def __init__(self):
-        self._kahraman = None
+    @staticmethod
+    def ad_gecerli_mi(ad):
+        return 2 <= len(ad.strip()) <= 15
+
+    def __init__(self, kahraman_adi, sinif_secimi):
+        if not Oyun.ad_gecerli_mi(kahraman_adi):
+            raise GecersizAdError()
+        self._kahraman = KahramanFactory.olustur(sinif_secimi, kahraman_adi.strip())
         self._zindan = Zindan()
-        self._yenilen_dusman = 0
+        self._oda_sirasi = iter(self._zindan)
+        self._oda = None
+        self._dusman = None
+        self._kazandi = None
 
-    # ================= ANA AKIŞ =================
+        self._yayinci = OlayYayinci()
+        self._istatistik = Istatistik()
+        self._yayinci.abone_ol(self._istatistik)
+
+        self._durum = KesifDurumu(self)
+
+    # ================= DIŞARIDAN OKUNABİLENLER =================
+    @property
+    def kahraman(self):
+        return self._kahraman
+
+    @property
+    def dusman(self):
+        return self._dusman
+
+    @property
+    def oda(self):
+        return self._oda
+
+    @property
+    def oda_sayisi(self):
+        return len(self._zindan)
+
+    @property
+    def durum(self):
+        return self._durum
+
+    @property
+    def istatistik(self):
+        return self._istatistik
+
+    @property
+    def kazandi(self):
+        return self._kazandi
+
+    def bitti_mi(self):
+        return isinstance(self._durum, OyunBittiDurumu)
+
+    def izinli_islemler(self):
+        return self._durum.izinli_islemler()
+
+    # ================= OBSERVER =================
+    def abone_ol(self, dinleyici):
+        self._yayinci.abone_ol(dinleyici)
+
     def baslat(self):
-        self._kahraman = self._kahraman_olustur()
-        print(f"\n{self._kahraman}")
-        print(f"Çanta: {self._kahraman.envanter}")
+        """Arayüz abone olduktan sonra çağrılır."""
+        self._yayinci.yayinla(Olay.OYUN_BASLADI, kahraman=self._kahraman)
 
-        for oda in self._zindan:
-            print(f"\n========== ODA {oda.numara}/{len(self._zindan)} ==========")
+    # ================= OYUNCUNUN YAPABİLECEKLERİ =================
+    # Hepsi işi o anki DURUM nesnesine devreder (State kalıbı).
+    def ilerle(self):
+        self._durum.ilerle()
 
-            if oda.sandik_var_mi():
-                self._sandik_ac(oda)
+    def saldir(self):
+        self._durum.saldir()
 
-            if oda.dusman_var_mi():
-                sonuc = self._savas(oda.dusman)
-                if sonuc == "kaybetti":
-                    self._oyun_sonu(kazandi=False)
-                    return
+    def ozel_yetenek(self):
+        self._durum.ozel_yetenek()
 
-            if oda.numara < len(self._zindan):
-                self._oda_sonrasi_menu()
+    def iksir_ic(self, esya_adi):
+        self._durum.iksir_ic(esya_adi)
 
-        self._oyun_sonu(kazandi=True)
+    def kac(self):
+        self._durum.kac()
 
-    # ================= KAHRAMAN =================
-    def _kahraman_olustur(self):
-        print("=== ZİNDANBAZ ===")
+    # ================= DURUM NESNELERİNİN ÇAĞIRDIĞI İÇ METOTLAR =================
+    def _durum_degistir(self, yeni_durum):
+        self._durum = yeni_durum
+        self._yayinci.yayinla(Olay.DURUM_DEGISTI, durum=yeni_durum.AD)
 
-        while True:
-            ad = input("Kahramanının adı: ").strip()
-            if 2 <= len(ad) <= 15:
-                break
-            print("Ad 2 ile 15 karakter arasında olmalı.")
+    def _sonraki_odaya_gec(self):
+        self._oda = next(self._oda_sirasi)
+        self._yayinci.yayinla(Olay.ODAYA_GIRILDI, numara=self._oda.numara, toplam=self.oda_sayisi)
 
-        while True:
-            secim = input(f"Sınıf seç: {KahramanFactory.menu_metni()} > ").strip()
-            try:
-                return KahramanFactory.olustur(secim, ad)
-            except GecersizSecimError as hata:
-                print(hata)
+        if self._oda.sandik_var_mi():
+            esyalar = self._oda.sandigi_ac()
+            for esya in esyalar:
+                self._kahraman.envanter.ekle(esya)
+            self._yayinci.yayinla(Olay.SANDIK_ACILDI, esyalar=[esya.ad for esya in esyalar])
 
-    # ================= ODA =================
-    def _sandik_ac(self, oda):
-        esyalar = oda.sandigi_ac()
-        adlar = ", ".join(esya.ad for esya in esyalar)
-        print(f"Bir sandık buldun! İçinden çıkanlar: {adlar}")
-        for esya in esyalar:
-            self._kahraman.envanter.ekle(esya)
+        if self._oda.dusman_var_mi():
+            self._dusman = self._oda.dusman
+            self._kahraman.yeni_savasa_hazirlan()
+            self._yayinci.yayinla(Olay.SAVAS_BASLADI, dusman=self._dusman)
+            self._durum_degistir(SavasDurumu(self))
 
-    def _oda_sonrasi_menu(self):
-        while True:
-            secim = input("\n[1] Sonraki odaya ilerle  [2] Çantama ve durumuma bak > ").strip()
-            if secim == "1":
-                return
-            if secim == "2":
-                print(self._kahraman)
-                print(f"Çanta: {self._kahraman.envanter}")
-            else:
-                print(GecersizSecimError())
+    def _kahraman_saldirir(self):
+        hasar = self._kahraman.saldir(self._dusman)
+        self._yayinci.yayinla(Olay.KAHRAMAN_SALDIRDI, hasar=hasar, dusman=self._dusman)
+        self._tur_sonu()
 
-    # ================= SAVAŞ =================
-    def _savas(self, dusman):
-        """Sonuç olarak 'kazandi', 'kaybetti' veya 'kacti' döner."""
-        kahraman = self._kahraman
-        print(f"Bir {dusman.ad} belirdi! (Can: {dusman.can}, Davranış: {dusman.davranis.AD})")
-        kahraman.yeni_savasa_hazirlan()
+    def _kahraman_yetenek_kullanir(self):
+        hasar = self._kahraman.ozel_yetenek(self._dusman)
+        self._yayinci.yayinla(Olay.YETENEK_KULLANILDI, yetenek=self._kahraman.YETENEK_ADI,
+                              hasar=hasar, dusman=self._dusman)
+        self._tur_sonu()
 
-        while kahraman.hayatta_mi() and dusman.hayatta_mi():
-            print(f"\n[1] Saldır  [2] {kahraman.YETENEK_ADI}  [3] İksir İç  [4] Kaç")
-            secim = input("> ").strip()
-
-            # --- Kahramanın hamlesi ---
-            try:
-                if secim == "1":
-                    hasar = kahraman.saldir(dusman)
-                    if hasar == 0:
-                        print("Iskaladın!")
-                    else:
-                        print(f"{dusman.ad}'e {hasar} hasar verdin.")
-                elif secim == "2":
-                    hasar = kahraman.ozel_yetenek(dusman)
-                    print(f"{kahraman.YETENEK_ADI}! {dusman.ad}'e {hasar} hasar verdin.")
-                elif secim == "3":
-                    mesaj = self._iksir_ic()
-                    if mesaj is None:      # Vazgeçti, tur harcanmaz
-                        continue
-                    print(mesaj)
-                elif secim == "4":
-                    if kahraman.kac_dene(dusman):
-                        print("Kaçmayı başardın! Bir sonraki odaya geçiyorsun.")
-                        kahraman.savasi_bitir()
-                        return "kacti"
-                    print("Kaçamadın!")
-                else:
-                    raise GecersizSecimError()
-            except ZindanbazHatasi as hata:
-                print(hata)
-                continue
-
-            # --- Düşmanın hamlesi ---
-            if dusman.hayatta_mi():
-                onceki_davranis = dusman.davranis.AD
-                hasar = dusman.saldir(kahraman)
-                if dusman.davranis.AD != onceki_davranis:
-                    print(f"{dusman.ad} öfkelendi! Artık {dusman.davranis.AD} davranıyor!")
-                if hasar is None:
-                    print(f"{dusman.ad} savunmaya geçti! Bir sonraki vuruşun yarı hasar verecek.")
-                elif hasar == 0:
-                    print(f"{dusman.ad} ıskaladı!")
-                else:
-                    print(f"{dusman.ad} {dusman.SALDIRI_MESAJI} {hasar} hasar aldın.")
-
-            print(f"Sen: {kahraman.can}/{kahraman.maks_can} | "
-                  f"{dusman.ad}: {dusman.can}/{dusman.maks_can}")
-
-        # --- Savaşın sonucu ---
-        kahraman.savasi_bitir()
-        if not kahraman.hayatta_mi():
-            return "kaybetti"
-
-        self._yenilen_dusman += 1
-        print(f"\n{dusman.ad} yenildi! +{dusman.deneyim_odulu} deneyim")
-        if kahraman.deneyim_kazan(dusman.deneyim_odulu):
-            print(f"SEVİYE ATLADIN! Artık {kahraman.seviye}. seviyesin, canın tamamen doldu.")
-        return "kazandi"
-
-    def _iksir_ic(self):
-        """İksir menüsünü gösterir. Vazgeçilirse None döner."""
-        envanter = self._kahraman.envanter
-        ozet = envanter.ozet()
-        if not ozet:
+    def _kahraman_iksir_icer(self, esya_adi):
+        if self._kahraman.envanter.bos_mu():
             raise EnvanterBosError()
+        mesaj = self._kahraman.envanter.kullan(esya_adi, self._kahraman)
+        self._yayinci.yayinla(Olay.IKSIR_ICILDI, esya=esya_adi, mesaj=mesaj)
+        self._tur_sonu()
 
-        adlar = list(ozet)
-        for no, ad in enumerate(adlar, start=1):
-            print(f"  [{no}] {ad} x{ozet[ad]}")
-        print("  [0] Vazgeç")
-
-        secim = input("> ").strip()
-        if secim == "0":
-            return None
-        if not secim.isdigit() or not 1 <= int(secim) <= len(adlar):
-            raise GecersizSecimError()
-        return envanter.kullan(adlar[int(secim) - 1], self._kahraman)
-
-    # ================= OYUN SONU =================
-    def _oyun_sonu(self, kazandi):
-        print("\n" + "=" * 40)
-        if kazandi:
-            print("  TEBRİKLER! Ejderha'yı yendin ve")
-            print("  zindandan sağ çıktın!")
+    def _kahraman_kacmayi_dener(self):
+        if self._kahraman.kac_dene(self._dusman):
+            self._kahraman.savasi_bitir()
+            self._yayinci.yayinla(Olay.KACILDI, dusman=self._dusman)
+            self._dusman = None
+            self._durum_degistir(KesifDurumu(self))
         else:
-            print("  YENİLDİN... Zindan seni yuttu.")
-        print("=" * 40)
-        print(self._kahraman)
-        print(f"Yenilen düşman sayısı: {self._yenilen_dusman}")
+            self._yayinci.yayinla(Olay.KACMA_BASARISIZ)
+            self._tur_sonu()
+
+    def _tur_sonu(self):
+        """Kahraman hamlesini yaptıktan sonra: düşman öldü mü? Değilse sıra düşmanda."""
+        dusman = self._dusman
+        if not dusman.hayatta_mi():
+            self._savas_kazanildi()
+            return
+
+        onceki_davranis = dusman.davranis.AD
+        hasar = dusman.saldir(self._kahraman)
+        if dusman.davranis.AD != onceki_davranis:
+            self._yayinci.yayinla(Olay.DUSMAN_OFKELENDI, dusman=dusman)
+        if hasar is None:
+            self._yayinci.yayinla(Olay.DUSMAN_SAVUNDU, dusman=dusman)
+        else:
+            self._yayinci.yayinla(Olay.DUSMAN_SALDIRDI, dusman=dusman, hasar=hasar)
+
+        if not self._kahraman.hayatta_mi():
+            self._kahraman.savasi_bitir()
+            self._oyunu_bitir(kazandi=False)
+
+    def _savas_kazanildi(self):
+        dusman = self._dusman
+        self._kahraman.savasi_bitir()
+        self._yayinci.yayinla(Olay.DUSMAN_YENILDI, dusman=dusman, deneyim=dusman.deneyim_odulu)
+        if self._kahraman.deneyim_kazan(dusman.deneyim_odulu):
+            self._yayinci.yayinla(Olay.SEVIYE_ATLANDI, seviye=self._kahraman.seviye)
+        self._dusman = None
+
+        if dusman.BOSS_MU:
+            self._oyunu_bitir(kazandi=True)
+        else:
+            self._durum_degistir(KesifDurumu(self))
+
+    def _oyunu_bitir(self, kazandi):
+        self._kazandi = kazandi
+        self._durum_degistir(OyunBittiDurumu(self))
+        self._yayinci.yayinla(Olay.OYUN_BITTI, kazandi=kazandi)

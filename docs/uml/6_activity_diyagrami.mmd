@@ -1,0 +1,34 @@
+---
+title: Zindanbaz – Activity Diyagramı – Bir oyunun akışı
+---
+flowchart TD
+    A([Başla]) --> B[/Kahraman adını gir/]
+    B --> C[/Sınıf seç: Savaşçı veya Büyücü/]
+    C --> D{Ad 2-15 karakter mi?}
+    D -- Hayır --> E[Hata mesajı göster] --> B
+    D -- Evet --> F[Kahraman 1 Can İksiri ile oluşturulur]
+    F --> G[Sonraki odaya ilerle]
+    G --> H{Odada sandık var mı?}
+    H -- Evet --> I[Eşyaları çantaya ekle] --> J
+    H -- Hayır --> J{Odada düşman var mı?}
+    J -- Hayır --> G
+    J -- Evet --> K[Savaş başlar]
+    K --> L[/Hamle seç: Saldır, Yetenek, İksir, Kaç/]
+    L --> M{Hamle geçerli mi?}
+    M -- "Hayır (boş çanta, kullanılmış yetenek, boss'tan kaçış)" --> N[Uyarı göster, tur harcanmaz] --> L
+    M -- Evet --> O{Kaçış başarılı mı?}
+    O -- Evet --> G
+    O -- "Hayır / kaçış değil" --> P{Düşman yenildi mi?}
+    P -- Evet --> Q[Deneyim kazan, seviye kontrolü]
+    Q --> R{Yenilen Ejderha mı?}
+    R -- Hayır --> G
+    R -- Evet --> S[Zafer]
+    P -- Hayır --> T[Düşman davranışına göre hamle yapar]
+    T --> U{Kahramanın canı 0 mı?}
+    U -- Hayır --> L
+    U -- Evet --> V[Yenilgi]
+    S --> W[İstatistikleri göster]
+    V --> W
+    W --> X{Tekrar oynamak ister mi?}
+    X -- Evet --> B
+    X -- Hayır --> Y([Bitiş])

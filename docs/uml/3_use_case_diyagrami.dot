@@ -1,0 +1,43 @@
+// Zindanbaz – Use Case Diyagramı
+// Çizmek için: neato -n2 -Tpng 3_use_case_diyagrami.dot -o 3_use_case_diyagrami.png
+digraph UseCase {
+    graph [splines=true, bgcolor=white, pad=0.3];
+    node  [fontname="DejaVu Sans", fontsize=14];
+    edge  [fontname="DejaVu Sans", fontsize=12, fontcolor="#444444"];
+
+    Baslik [shape=plaintext, label="Zindanbaz – Use Case Diyagramı", fontsize=20, pos="560,800!"];
+    Sistem [shape=box, style="rounded", color="#7060c0", penwidth=2, label="", width=11.2, height=10.4, pos="598,385!"];
+    SistemAdi [shape=plaintext, label="Zindanbaz Sistemi", fontsize=16, fontcolor="#7060c0", pos="598,738!"];
+
+    Oyuncu [shape=none, pos="40,450!", label=<<TABLE BORDER="0" CELLSPACING="0"><TR><TD><FONT POINT-SIZE="46">&#9786;</FONT></TD></TR><TR><TD><FONT POINT-SIZE="40">&#923;</FONT></TD></TR><TR><TD><B>Oyuncu</B></TD></TR></TABLE>>];
+
+    node [shape=ellipse, style=filled, fillcolor="#ecebff", color="#7060c0", width=2.9, height=0.6];
+    Olustur [label="Kahraman Oluştur",            pos="330,680!"];
+    Cantam  [label="Çantayı ve Durumu Görüntüle", pos="440,590!", width=3.3];
+    Sonuc   [label="Sonuçları Görüntüle",         pos="450,500!"];
+    Ilerle  [label="Sonraki Odaya İlerle",        pos="420,400!"];
+    Hamle   [label="Savaş Hamlesi Yap",           pos="330,190!"];
+
+    Sandik  [label="Sandık Aç",                   pos="840,480!"];
+    Savas   [label="Düşmanla Savaş",              pos="840,340!"];
+
+    Saldir  [label="Saldır",                      pos="840,250!", width=2.4];
+    Yetenek [label="Özel Yetenek Kullan",         pos="840,180!", width=2.4];
+    Iksir   [label="İksir İç",                    pos="840,110!",  width=2.4];
+    Kac     [label="Kaç\n(boss'tan kaçılamaz)",   pos="840,40!",  width=2.4, height=0.75];
+
+    // Aktör ilişkileri
+    edge [arrowhead=none, color=black];
+    Oyuncu -> Olustur; Oyuncu -> Cantam; Oyuncu -> Sonuc; Oyuncu -> Ilerle; Oyuncu -> Hamle;
+
+    // «extend»: genişleten senaryodan temel senaryoya
+    edge [style=dashed, arrowhead=vee, color="#333333"];
+    Sandik -> Ilerle [label="«extend»\n(odada sandık varsa)"];
+    Savas  -> Ilerle [label="«extend»\n(odada düşman varsa)"];
+    // «include»: temel senaryodan dahil edilene
+    Savas  -> Hamle  [label="«include»"];
+
+    // Genelleme: özel hamlelerden genel hamleye (içi boş üçgen)
+    edge [style=solid, arrowhead=empty, color=black, label=""];
+    Saldir -> Hamle; Yetenek -> Hamle; Iksir -> Hamle; Kac -> Hamle;
+}

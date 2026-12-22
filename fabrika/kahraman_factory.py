@@ -18,6 +18,11 @@ class KahramanFactory:
         return "  ".join(f"[{no}] {sinif.SINIF_ADI}" for no, sinif in cls._SINIFLAR.items())
 
     @classmethod
+    def secenekler(cls):
+        """Arayüzlerin seçim ekranını kurması için: [(no, sınıf), ...]"""
+        return list(cls._SINIFLAR.items())
+
+    @classmethod
     def olustur(cls, secim, ad):
         sinif = cls._SINIFLAR.get(secim)
         if sinif is None:
