@@ -1,8 +1,8 @@
 # Zindanbaz - Yazılım Gereksinim Dokümanı (SRS)
 
-**Ders:** YBS203 Nesneye Yönelik Programlama
-**Hazırlayan:** Tuanna YILDIZ (030425052)
-**Sürüm:** 1.1
+**Ders:** YBS203 Nesneye Yönelik Programlama\
+**Hazırlayan:** Tuanna YILDIZ (030425052)\
+**Sürüm:** 1.1\
 **Tarih:** 22.12.2026
 
 ## 1. Giriş
